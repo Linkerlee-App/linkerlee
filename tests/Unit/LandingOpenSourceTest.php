@@ -83,9 +83,7 @@ test('the dashboard promotes the extension, dismissibly', function () {
 });
 
 test('the welcome page renders the open source section', function () {
-    expect(landingSource('js/pages/welcome.tsx'))
-        ->toContain('LandingOpenSource')
-        ->toContain('open-source bookmarking tool');
+    expect(landingSource('js/pages/welcome.tsx'))->toContain('LandingOpenSource');
 });
 
 test('the open source section links both repositories', function () {
@@ -109,9 +107,15 @@ test('the footer links both repositories and the licence', function () {
         ->toContain('LICENSE_URL');
 });
 
-test('the faq answers whether linkerlee is open source', function () {
+/**
+ * The FAQ copy and the landing description moved to config/seo.php so the server can
+ * render them — there is no SSR process, so anything declared in TSX never reaches a
+ * crawler. What they say is asserted in tests/Feature/Seo; these files cannot read
+ * config, because Unit tests do not boot the application. This checks the wiring.
+ */
+test('the faq component renders whatever the config holds', function () {
     expect(landingSource('js/components/landing/landing-faq.tsx'))
-        ->toContain('Is Linkerlee open source?')
-        ->toContain('APP_REPOSITORY_URL')
-        ->toContain('EXTENSION_REPOSITORY_URL');
+        ->toContain('faqs.map')
+        ->toContain('faq.question')
+        ->toContain('faq.answer_html');
 });

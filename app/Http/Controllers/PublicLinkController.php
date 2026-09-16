@@ -8,6 +8,7 @@ use App\Http\Requests\UpdatePublicLinkRequest;
 use App\Models\Group;
 use App\Models\Link;
 use App\Models\PublicLink;
+use App\Services\Seo\SeoTags;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
 use Inertia\Inertia;
@@ -16,6 +17,8 @@ use Sqids\Sqids;
 
 class PublicLinkController extends Controller
 {
+    public function __construct(private readonly SeoTags $seo) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -93,6 +96,15 @@ class PublicLinkController extends Controller
         }
 
         $searchString = Request::get('search') ?? '';
+
+        // SeoMiddleware has already marked share/* noindex, so this is not about
+        // ranking: it is what Slack, Teams and Twitter print when someone pastes the
+        // link, which is the whole point of a share URL. The canonical is the share
+        // page without the search query, so a filtered view is not a second URL.
+        $this->seo
+            ->title($group->title)
+            ->description('A read-only collection of links shared from Linkerlee.')
+            ->canonical(route('share', $shareId));
 
         return Inertia::render('PublicLink/Show', [
             'title' => $group->title,
