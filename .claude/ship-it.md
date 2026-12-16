@@ -8,7 +8,8 @@ reachable by another user's id is the failure that matters most here.**
 **Stack:** Laravel 12 · PHP ^8.4 (Herd runs 8.5; Boost's "8.3.13" is stale) · Inertia v2 +
 React 19 · Radix/shadcn · Tailwind v4 · Wayfinder · Pest 4 · Pint · MySQL 8 in production
 
-**CI:** `linter` (lint.yml) and `tests` (tests.yml, PHP 8.4 + 8.5). Both trigger **only on
+**CI:** `linter` (lint.yml) and `tests` (tests.yml, PHP 8.4 + 8.5). In `gh pr checks` these
+show by job name: `quality`, `ci (8.4)` and `ci (8.5)`, about 1 minute each. Both trigger **only on
 PRs whose base is `main`** — a stacked PR (e.g. #41→#42→#43) gets no CI at all, so for those
 the local gates below are the only gates. Say so in the PR body.
 
