@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>Save a link. Find it again.</strong><br>
-  A self-hostable bookmark manager built with Laravel 12 and React 19.
+  A self-hostable bookmark manager built with Laravel 13 and React 19.
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <a href="https://github.com/linkerlee-app/linkerlee/actions/workflows/lint.yml"><img alt="Linter" src="https://github.com/linkerlee-app/linkerlee/actions/workflows/lint.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="PHP ^8.4" src="https://img.shields.io/badge/php-%5E8.4-777bb4.svg">
-  <img alt="Laravel 12" src="https://img.shields.io/badge/laravel-12-ff2d20.svg">
+  <img alt="Laravel 13" src="https://img.shields.io/badge/laravel-13-ff2d20.svg">
 </p>
 
 ---
@@ -117,7 +117,7 @@ origins, so a self-hosted instance works with it out of the box.
 
 | Layer | Choice |
 |---|---|
-| Backend | Laravel 12, PHP ^8.4 |
+| Backend | Laravel 13, PHP ^8.4 |
 | Bridge | Inertia.js v2 |
 | Frontend | React 19, TypeScript |
 | Styling | Tailwind CSS v4, Radix UI, shadcn/ui |

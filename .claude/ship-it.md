@@ -5,7 +5,7 @@ Sanctum REST API whose main consumer is the published browser extension. **Owner
 opt-in (`HasCurrentUserScope::scopeFilterByCurrentUser()`, not a global scope) — one record
 reachable by another user's id is the failure that matters most here.**
 
-**Stack:** Laravel 12 · PHP ^8.4 (Herd runs 8.5; Boost's "8.3.13" is stale) · Inertia v2 +
+**Stack:** Laravel 13 · PHP ^8.4 (Herd runs 8.5; Boost's "8.3.13" is stale) · Inertia v2 +
 React 19 · Radix/shadcn · Tailwind v4 · Wayfinder · Pest 4 · Pint · MySQL 8 in production
 
 **CI:** `linter` (lint.yml) and `tests` (tests.yml, PHP 8.4 + 8.5). In `gh pr checks` these

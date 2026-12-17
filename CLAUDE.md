@@ -1,12 +1,12 @@
-# LinkerLee - A bookmarking service built with Laravel 12 and React 19
+# LinkerLee - A bookmarking service built with Laravel 13 and React 19
 
 ## Project Overview
 
-LinkerLee is a bookmarking service that lets users save links and find them again. A saved link is enriched in the background with its title, description, favicon and preview image; users organise links with tags and with groups that can be either explicit collections or saved tag queries. The application is built using Laravel 12 for the backend and React 19 with Inertia.js for the frontend. It uses TypeScript for type safety and Radix UI for accessible UI components. Authentication is handled by Laravel Fortify, and Tailwind CSS v4 is used for styling, with Vite as the build tool. Pest is used for testing.
+LinkerLee is a bookmarking service that lets users save links and find them again. A saved link is enriched in the background with its title, description, favicon and preview image; users organise links with tags and with groups that can be either explicit collections or saved tag queries. The application is built using Laravel 13 for the backend and React 19 with Inertia.js for the frontend. It uses TypeScript for type safety and Radix UI for accessible UI components. Authentication is handled by Laravel Fortify, and Tailwind CSS v4 is used for styling, with Vite as the build tool. Pest is used for testing.
 
 ## Tech Stack
 
-- **Backend**: Laravel 12, PHP 8.4
+- **Backend**: Laravel 13, PHP 8.4
 - **Bridge**: Inertia.js v2
 - **Database**: SQLite by default (`.env.example`); MySQL 8.0 supported and used in production
 - **Frontend**: React 19, TypeScript, Inertia.js
@@ -262,7 +262,7 @@ php artisan queue:listen --tries=1
 - Providers registered in `bootstrap/providers.php`
 
 ### Configuration
-- Application bootstrap in `bootstrap/app.php` (Laravel 12 structure)
+- Application bootstrap in `bootstrap/app.php` (Laravel 11+ slim structure)
 - Configuration files in `config/`
 - Environment variables in `.env` (use `.env.example` as template)
 - Queue connection defaults to `database`
