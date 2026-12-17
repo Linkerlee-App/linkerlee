@@ -3,6 +3,7 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Laravel 13 hardens two places where data read back from storage used to go
@@ -65,6 +66,29 @@ test('users stay signed in across requests with json sessions', function () {
         ->assertOk();
 
     $this->assertAuthenticatedAs($user);
+});
+
+test('a session written by the php serializer signs the user out instead of failing', function () {
+    config(['session.driver' => 'database']);
+
+    $user = User::factory()->create();
+    $sessionId = Str::random(40);
+
+    DB::table('sessions')->insert([
+        'id' => $sessionId,
+        'user_id' => $user->id,
+        'payload' => base64_encode(serialize([
+            '_token' => Str::random(40),
+            auth()->guard('web')->getName() => $user->id,
+        ])),
+        'last_activity' => now()->timestamp,
+    ]);
+
+    $this->withCookie(config('session.cookie'), $sessionId)
+        ->get(route('dashboard'))
+        ->assertRedirect(route('login'));
+
+    $this->assertGuest();
 });
 
 test('the cache does not rebuild php objects', function () {
