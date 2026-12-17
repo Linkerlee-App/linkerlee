@@ -10,9 +10,13 @@ info:
     so read-only tokens are not currently possible and any valid token can delete
     links.
 
+    Errors are always JSON, whether or not the request sends
+    `Accept: application/json`. Apart from 422, the body is a single `message`
+    string; branch on the status code, not the text.
+
     This API is unversioned and pre-1.0. See docs/API.md for the prose reference,
     including the tag-replacement behaviour of PUT /links/{linkId}.
-  version: 1.1.0
+  version: 1.1.1
   license:
     name: MIT
     url: https://github.com/linkerlee-app/linkerlee/blob/main/LICENSE
@@ -452,15 +456,36 @@ components:
           example:
             link:
               - The link field is required.
+    ErrorMessage:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          description: Human-readable diagnostic. Not stable; branch on the status code.
   responses:
     Unauthorized:
       description: Missing or invalid token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
+          example:
+            message: Unauthenticated.
     Forbidden:
       description: Token lacks the required ability
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
     NotFound:
       description: |
         The resource does not exist, or belongs to another user. The two cases are
         deliberately indistinguishable so a caller cannot probe which IDs exist.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
     ValidationError:
       description: Validation failed
       content:

@@ -34,6 +34,16 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         /**
+         * The API answers in JSON whatever the client's Accept header says. Without
+         * this, a request that forgets `Accept: application/json` gets a 302 to the
+         * HTML login page for a missing or expired token, which a client following
+         * redirects reads as a successful 200.
+         */
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request): bool => $request->is('api', 'api/*') || $request->expectsJson(),
+        );
+
+        /**
          * SeoMiddleware cannot mark these: the middleware priority list runs
          * Authenticate before it, so an unauthenticated request to an app route is
          * redirected to /login before SeoMiddleware runs. A 302 has no <head> either, which

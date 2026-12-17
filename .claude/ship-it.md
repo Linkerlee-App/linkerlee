@@ -105,6 +105,10 @@ Write back: yes — step 8 adds observed failures and corrections here.
 - The Forge site still clones `git@github.com:andreifiroiu/linkerlee` (the pre-transfer remote)
   and relies on GitHub's redirect.
 - Trigger by hand: Forge's "Deploy now" — only with the owner's yes.
+- **Nothing reaches `main` except through a PR.** A direct push (7b9dcbf, 2026-12-17)
+  republished vendor config over the app's and added migrations for tables that already
+  existed; `migrate --force` failed on deploy and 332 tests went red until it was reverted
+  (ce544b1).
 - Smoke test: `/` (200) and a real `/share/{id}` page. On 2026-12-15 `/share/*` returned 500 (brain #18).
   After a frontend-build change also fetch `/login` and the `build/assets/app-*.js|css` files
   the home page references (all 200 after the Vite 8 deploy, 2026-12-17).
@@ -146,6 +150,9 @@ Write back: yes — step 8 adds observed failures and corrections here.
   array session/cache drivers never serialize. Prove session/cache changes on the database
   drivers and rebuild the session store between requests (`SerializationHardeningTest`);
   prove CSRF with curl against a served worktree.
+- **Sanctum in tests caches the first user** — within one test, a second request with a
+  different `Authorization` header still authenticates as the first request's token's user.
+  Make one authenticated request per test, or call `auth()->forgetGuards()` between them.
 - **Skeleton config is not inert** — Laravel 13's MySQL options filter (`!== null`) let a
   blank `MYSQL_ATTR_SSL_CA=` reach PDO and refuse the connection (9cda75e). Diff a merged
   skeleton block's behaviour on blank env values, not just its shape.
