@@ -17,7 +17,7 @@ const repositories: Repository[] = [
         name: 'linkerlee-app/linkerlee',
         description:
             'The web app: links, tags, smart groups, sharing, the REST API — all of it.',
-        stack: 'Laravel 12 · React 19 · TypeScript',
+        stack: 'Laravel 13 · React 19 · TypeScript',
         href: APP_REPOSITORY_URL,
     },
     {
