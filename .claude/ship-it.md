@@ -5,7 +5,7 @@ Sanctum REST API whose main consumer is the published browser extension. **Owner
 opt-in (`HasCurrentUserScope::scopeFilterByCurrentUser()`, not a global scope) — one record
 reachable by another user's id is the failure that matters most here.**
 
-**Stack:** Laravel 13 · PHP ^8.4 (Herd runs 8.5; Boost's "8.3.13" is stale) · Inertia v2 +
+**Stack:** Laravel 13 · PHP ^8.4 (Herd runs 8.5; Boost's "8.3.13" is stale) · Inertia v3 +
 React 19 · Radix/shadcn · Tailwind v4 · Wayfinder · Pest 4 · Pint · MySQL 8 in production
 
 **CI:** `linter` (lint.yml) and `tests` (tests.yml, PHP 8.4 + 8.5). In `gh pr checks` these
@@ -141,7 +141,7 @@ Write back: yes — step 8 adds observed failures and corrections here.
   (`link-card.tsx`, `bulk-bar.tsx`) have no error handling. Don't add more of either.
 - **PII in logs** — Mailgun inbound debug logging is temporary (brain #3); add none.
 - **Inertia** — page props ship to the browser (no whole models with tokens); Inertia
-  overwrites the Blade `<title inertia>` on hydration via `app.tsx`'s `title` callback, even
+  overwrites the Blade `<title data-inertia>` on hydration via `app.tsx`'s `title` callback, even
   when a page sets none.
 - **Per-request singletons** — the router caches each controller on its `Route`, so a
   constructor-injected `scoped()` service outlives a `forgetInstance()` swap. Reset such state
@@ -170,6 +170,22 @@ Write back: yes — step 8 adds observed failures and corrections here.
   `@tailwindcss/oxide-wasm32-wasi`. `npm i -D <pkg>` also moves an existing `dependencies`
   entry into `devDependencies`, so read the `package.json` diff. Vite, its plugins and Tailwind
   sit in `dependencies` and change the built assets, so a bump to any of them ships to production.
+
+- **Scroll props duplicate on reload** — `links` (and the Inbox / SingleGroup lists) are
+  `Inertia::scroll()`, and inertia-laravel 3's `ScrollProp` marks `links.data` as an *append*
+  merge on every partial reload. `link-card.tsx` toggles favourite/read with axios and then
+  `router.reload({ only: ['links'] })`, so the first page is appended again and every card
+  shows twice, the stale copy first. Reproduced on `main` (React adapter 2.3.15) and on
+  Inertia 3 alike (2026-12-17, brain #25). Feature tests cannot see it — check in a browser
+  after toggling, not just after loading.
+- **Inertia 3 head attribute** — v3 manages `[data-inertia]` head elements and deletes any
+  `<title>` without it; the old bare `inertia` attribute is ignored. Server-rendered tags
+  that Inertia should own (`SeoTags`' title) must carry `data-inertia`.
+- **PR CI runs on the merge ref** — `pull_request` checks build the PR merged into `main`
+  *as it was when they ran*. When `main` is briefly broken, every PR opened or pushed in that
+  window goes red for reasons outside its diff, and "Re-run" reuses the same merge ref. Check
+  `main`'s own runs first; push (merging `main` in) to get a fresh ref. Seen on #34 after
+  `c8227ad`.
 
 ## Frozen surfaces
 
