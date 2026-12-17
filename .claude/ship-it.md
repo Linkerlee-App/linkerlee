@@ -106,6 +106,8 @@ Write back: yes — step 8 adds observed failures and corrections here.
   and relies on GitHub's redirect.
 - Trigger by hand: Forge's "Deploy now" — only with the owner's yes.
 - Smoke test: `/` (200) and a real `/share/{id}` page. On 2026-12-15 `/share/*` returned 500 (brain #18).
+  After a frontend-build change also fetch `/login` and the `build/assets/app-*.js|css` files
+  the home page references (all 200 after the Vite 8 deploy, 2026-12-17).
 - The README's Docker / conventional-deploy instructions are for self-hosters, not for linkerlee.com.
 
 ## What breaks in this codebase
@@ -147,6 +149,20 @@ Write back: yes — step 8 adds observed failures and corrections here.
 - **Skeleton config is not inert** — Laravel 13's MySQL options filter (`!== null`) let a
   blank `MYSQL_ATTR_SSL_CA=` reach PDO and refuse the connection (9cda75e). Diff a merged
   skeleton block's behaviour on blank env values, not just its shape.
+- **React Compiler turned off without an error** — `@vitejs/plugin-react` 6 (needed by Vite 8)
+  dropped the `babel` option and ignores it without a warning, so
+  `react({ babel: { plugins: ['babel-plugin-react-compiler'] } })` builds fine with the
+  compiler off. It is wired through `@rolldown/plugin-babel` with `reactCompilerPreset()` in
+  `vite.config.ts` (#31). After any vite / plugin-react / babel bump, `npm run build` and check
+  page chunks still contain `memo_cache_sentinel` (38 chunks at fe06d1f; 0 means it is off).
+- **Dependency PRs** — Dependabot ignored `@dependabot rebase` on #31 and #47 (Dec 2026). To
+  clear a conflict on its branch: merge `origin/main`, rebuild `package.json` from main's copy
+  plus only the PR's entries, `git checkout origin/main -- package-lock.json`, then
+  `npx -y npm@10.9 install --package-lock-only` and check the lockfile diff names only the PR's
+  packages. Use npm 10 like CI and production; local npm 12 fails with `EALLOWREMOTE` on
+  `@tailwindcss/oxide-wasm32-wasi`. `npm i -D <pkg>` also moves an existing `dependencies`
+  entry into `devDependencies`, so read the `package.json` diff. Vite, its plugins and Tailwind
+  sit in `dependencies` and change the built assets, so a bump to any of them ships to production.
 
 ## Frozen surfaces
 
