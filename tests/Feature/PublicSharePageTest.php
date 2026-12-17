@@ -3,7 +3,7 @@
 test('a shared collection renders', function () {
     $this->get(shareUrl('Reading list'))
         ->assertOk()
-        ->assertSee('<title inertia>Reading list · Linkerlee</title>', false);
+        ->assertSee('<title data-inertia>Reading list · Linkerlee</title>', false);
 });
 
 test('a share id that does not decode is a 404, not a 500', function (string $shareId) {

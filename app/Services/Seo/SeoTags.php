@@ -187,7 +187,7 @@ class SeoTags implements Htmlable
     public function toHtml(): string
     {
         $tags = [
-            '<title inertia>'.e($this->resolvedTitle()).'</title>',
+            '<title data-inertia>'.e($this->resolvedTitle()).'</title>',
             $this->meta('description', $this->resolvedDescription()),
             '<link rel="canonical" href="'.e($this->resolvedCanonical()).'">',
         ];
