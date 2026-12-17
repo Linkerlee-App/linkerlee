@@ -59,8 +59,8 @@ chore(deps): bump vite to 7.1
 
 ## Definition of done
 
-This is the bar the project holds itself to — the same one described in
-`.claude/skills/ship-it/SKILL.md`. Work through it before opening a PR.
+This is the bar the project holds itself to — the same one recorded for AI agents in
+`.claude/ship-it.md`. Work through it before opening a PR.
 
 ### 1. Review your own diff, adversarially
 

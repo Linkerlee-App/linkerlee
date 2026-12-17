@@ -1,2 +1,27 @@
 User-agent: *
-Disallow:
+Disallow: /api/
+Disallow: /storage/
+Disallow: /up
+
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+Disallow: /api/
+Disallow: /storage/
+Disallow: /up
+Disallow: /share/
+
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Applebot-Extended
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Meta-ExternalAgent
+User-agent: FacebookBot
+Disallow: /
+
+Sitemap: https://linkerlee.com/sitemap.xml

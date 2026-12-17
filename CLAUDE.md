@@ -43,13 +43,19 @@ Roadmap in [README.md](README.md) for what is merely intended.
 - REST API for third-party integrations, consumed by the official browser extension
 - Fortify auth with email verification, password reset and TOTP two-factor
 - Light/dark appearance, and account data deletion
+- Server-rendered SEO metadata (title, description, canonical, Open Graph, Twitter cards,
+  JSON-LD), `/sitemap.xml`, a generated `public/robots.txt`, and `noindex` on the auth,
+  app and `/share/` paths — all policy in `config/seo.php`
 
 ## Documentation
 
 - **API Reference**: [docs/API.md](docs/API.md) - Complete REST API documentation
 - **OpenAPI Spec**: [docs/openapi.yaml](docs/openapi.yaml) - Import into Postman, Insomnia, or Swagger UI
 - **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md) - setup, definition of done, PR workflow
-- **Browser extension**: <https://github.com/linkerlee-app/linkerlee-browser-extension>
+- **Browser extension**: <https://github.com/linkerlee-app/linkerlee-browser-extension> —
+  published as *Linkerlee Bookmarker* on both
+  [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/linkerlee-bookmarker/) and the
+  [Chrome Web Store](https://chromewebstore.google.com/detail/linkerlee-bookmarker/mahiooindjjfeahbdmndhhkhigaopaek)
 
 ## Directory Structure
 
@@ -65,9 +71,11 @@ app/
 │   ├── Middleware/           # Request middleware
 │   ├── Requests/             # Form request validation
 │   └── Resources/            # API resources
+├── Console/Commands/         # Artisan commands (seo:publish-robots)
 ├── Jobs/                     # Queued jobs (FetchLinkMetadataJob)
 ├── Models/                   # Eloquent models
 ├── Services/                 # Business logic services
+│   └── Seo/                  # Metadata, sitemap, robots.txt, structured data
 ├── Support/                  # Pure helpers (InboundEmailParser)
 └── Providers/                # Service providers
 
@@ -104,6 +112,11 @@ routes/
 4. **Services**: Complex business logic in service classes (e.g. `LinkCreationService`, `GroupService`, `BulkEditingService`, `HtmlBookmarkImportService`)
 5. **Internal API**: A signature-verified Mailgun inbound webhook turns forwarded email into links
 6. **API Resources**: Consistent JSON responses for frontend consumption
+7. **Server-rendered metadata**: There is no Inertia SSR process running, so anything a
+   React `<Head>` declares reaches only clients that execute JavaScript. SEO metadata is
+   built in `App\Services\Seo\SeoTags` and rendered by `resources/views/app.blade.php`;
+   React `<Head>` owns nothing but the title on client-side navigation. Do not move a
+   description or an `og:` tag back into a component.
 
 ### Testing
 ```bash
@@ -164,8 +177,21 @@ npm run types
 ```
 
 Wayfinder output (`resources/js/actions`, `routes`, `wayfinder`) is generated and
-gitignored. On a fresh clone, run `php artisan wayfinder:generate` (or any Vite build)
-before `npm run types`, or TypeScript cannot resolve the `@/actions` and `@/routes` imports.
+gitignored. On a fresh clone, run `php artisan wayfinder:generate --with-form` (or any
+Vite build) before `npm run types`, or TypeScript cannot resolve the `@/actions` and
+`@/routes` imports.
+
+`--with-form` is not optional: `vite.config.ts` sets `formVariants: true`, so the
+components call `.form()` on route helpers. A bare `wayfinder:generate` regenerates
+without those variants and `npm run types` then fails with `Property 'form' does not
+exist` across a dozen files that were not touched.
+
+### SEO
+```bash
+# Regenerate public/robots.txt after editing config/seo.php (the file is committed
+# and served by nginx directly; a test fails if it drifts from the config)
+php artisan seo:publish-robots
+```
 
 ### Queue Management
 ```bash

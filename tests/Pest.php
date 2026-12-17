@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Group;
+use App\Models\PublicLink;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +47,27 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * A public share URL for a real collection, with a share_id the /share/{shareId} route
+ * can actually decode.
+ *
+ * share_id is assigned rather than mass-assigned: PublicLink declares no $fillable, so
+ * update() on it throws. The id has to exist before the Sqid can be built from it, which
+ * is why the row is saved twice.
+ */
+function shareUrl(string $title = 'Reading list'): string
 {
-    // ..
+    $user = User::factory()->create();
+    $group = Group::factory()->create(['user_id' => $user->id, 'title' => $title]);
+
+    $publicLink = PublicLink::make();
+    $publicLink->user_id = $user->id;
+    $publicLink->share_id = 'pending';
+    $publicLink->publicLinkable()->associate($group);
+    $publicLink->save();
+
+    $publicLink->share_id = (new Sqids\Sqids(minLength: 10))->encode([$publicLink->id]);
+    $publicLink->save();
+
+    return route('share', $publicLink->share_id);
 }

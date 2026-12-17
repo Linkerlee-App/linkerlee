@@ -44,9 +44,17 @@ licensed and self-hostable — see [Quick start](#quick-start).
 
 ## Browser extension
 
-LinkerLee has an official Chrome extension, developed in its own repository:
+LinkerLee has an official browser extension, **Linkerlee Bookmarker**, developed in its own
+repository:
 
 ### → **[linkerlee-app/linkerlee-browser-extension](https://github.com/linkerlee-app/linkerlee-browser-extension)**
+
+Install it from either store, or build it from source:
+
+- **Firefox** — [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/linkerlee-bookmarker/)
+  *(Firefox, Firefox for Android)*
+- **Chrome** — [Chrome Web Store](https://chromewebstore.google.com/detail/linkerlee-bookmarker/mahiooindjjfeahbdmndhhkhigaopaek)
+  *(Chrome, Edge, Brave, Arc, Vivaldi)*
 
 Click the toolbar icon on any page and the popup pre-fills the URL and title, shows tags that
 look relevant to the page content, and saves in one click. It also recognises pages you have
@@ -269,6 +277,23 @@ php artisan optimize
 Then run `php artisan queue:work` as a supervised long-running process. Without it, metadata
 enrichment silently never happens — this is the single most common self-hosting mistake.
 
+### Search engines
+
+`public/robots.txt` is committed, generated from `config/seo.php`, and served by nginx
+directly. If you change the policy — or run on your own domain, which means editing
+`seo.robots.public_hosts` — regenerate it:
+
+```bash
+php artisan seo:publish-robots
+```
+
+A test fails if the committed file and the config disagree, so the two cannot drift. The
+sitemap at `/sitemap.xml` is built from `seo.sitemap.static` and needs no build step.
+
+Metadata (title, description, canonical, Open Graph, Twitter cards, JSON-LD) is rendered
+server-side into `resources/views/app.blade.php`, so it does not depend on Inertia SSR
+being enabled. Shared collections under `/share/` are deliberately `noindex`.
+
 ## Roadmap
 
 Not built, but intended. Listed here so nobody mistakes intent for reality:
@@ -278,7 +303,7 @@ Not built, but intended. Listed here so nobody mistakes intent for reality:
 - Scheduling and reminders for links to revisit
 - Outbound webhooks for link events
 - An analytics dashboard for activity and popular tags
-- Firefox and Safari extensions
+- A Safari extension
 - Mobile apps
 
 ## Contributing

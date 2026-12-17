@@ -14,19 +14,27 @@ use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LinkController;
 use App\Http\Controllers\PublicLinkController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TagController;
 use App\Http\Middleware\VerifyMailgunWebhook;
+use App\Services\Seo\SeoTags;
+use App\Services\Seo\StructuredData;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
-Route::get('/', function () {
+Route::get('/', function (SeoTags $seo, StructuredData $structuredData) {
     if (auth()->check()) {
         return to_route('links.index');
     }
 
+    // Title, description and canonical are all correct from the defaults for this
+    // page — the landing page is what they describe — so only the graph is added.
+    $structuredData->applyHome($seo);
+
     return Inertia::render('welcome', [
         'canRegister' => Features::enabled(Features::registration()),
+        'faqs' => config('seo.faq'),
     ]);
 })->name('home');
 
@@ -94,6 +102,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::get('/share/{shareId}', [PublicLinkController::class, 'show'])->name('share');
+
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 
 Route::post('/webhooks/mailgun/inbound', MailgunInboundController::class)
     ->middleware(VerifyMailgunWebhook::class)

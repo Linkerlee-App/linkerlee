@@ -8,6 +8,7 @@ use App\Http\Requests\UpdatePublicLinkRequest;
 use App\Models\Group;
 use App\Models\Link;
 use App\Models\PublicLink;
+use App\Services\Seo\SeoTags;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
 use Inertia\Inertia;
@@ -16,6 +17,8 @@ use Sqids\Sqids;
 
 class PublicLinkController extends Controller
 {
+    public function __construct(private readonly SeoTags $seo) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -75,12 +78,20 @@ class PublicLinkController extends Controller
 
     /**
      * Display the specified resource.
+     *
+     * The share is looked up by its stored share_id rather than by decoding the Sqid:
+     * decoding returns nothing for a malformed id (a 500 on `[0]`), and resolves shorter
+     * aliases such as `/share/Uk` to the same row, each of which would then claim to be
+     * the canonical URL.
+     *
+     * SeoMiddleware has already marked share/* noindex, so the metadata is not about
+     * ranking: it is what Slack, Teams and Twitter print when someone pastes the link.
+     * The canonical is the share page without the search query, so a filtered view is
+     * not a second URL.
      */
-    public function show(string $shareId, Sqids $sqids): Response
+    public function show(string $shareId): Response
     {
-        $publicLinkId = $sqids->decode($shareId)[0];
-
-        $publicLink = PublicLink::find($publicLinkId);
+        $publicLink = PublicLink::where('share_id', $shareId)->first();
 
         if (is_null($publicLink)) {
             abort(404);
@@ -93,6 +104,11 @@ class PublicLinkController extends Controller
         }
 
         $searchString = Request::get('search') ?? '';
+
+        $this->seo
+            ->title($group->title)
+            ->description('A read-only collection of links shared from Linkerlee.')
+            ->canonical(route('share', $publicLink->share_id));
 
         return Inertia::render('PublicLink/Show', [
             'title' => $group->title,
