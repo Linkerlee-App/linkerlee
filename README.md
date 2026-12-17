@@ -277,6 +277,23 @@ php artisan optimize
 Then run `php artisan queue:work` as a supervised long-running process. Without it, metadata
 enrichment silently never happens — this is the single most common self-hosting mistake.
 
+### Search engines
+
+`public/robots.txt` is committed, generated from `config/seo.php`, and served by nginx
+directly. If you change the policy — or run on your own domain, which means editing
+`seo.robots.public_hosts` — regenerate it:
+
+```bash
+php artisan seo:publish-robots
+```
+
+A test fails if the committed file and the config disagree, so the two cannot drift. The
+sitemap at `/sitemap.xml` is built from `seo.sitemap.static` and needs no build step.
+
+Metadata (title, description, canonical, Open Graph, Twitter cards, JSON-LD) is rendered
+server-side into `resources/views/app.blade.php`, so it does not depend on Inertia SSR
+being enabled. Shared collections under `/share/` are deliberately `noindex`.
+
 ## Roadmap
 
 Not built, but intended. Listed here so nobody mistakes intent for reality:

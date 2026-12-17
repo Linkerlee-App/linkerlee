@@ -42,7 +42,6 @@ export default function Terms({
     return (
         <LegalLayout
             title="Terms of Service"
-            description="The agreement between you and Linkerlee: what you can expect from the service, and what it expects from you."
             lastUpdated={LAST_UPDATED}
             canRegister={canRegister}
             sections={sections}
