@@ -63,7 +63,7 @@ return [
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ] + (defined(Mysql::class.'::ATTR_SSL_VERIFY_SERVER_CERT') ? [
                 Mysql::ATTR_SSL_VERIFY_SERVER_CERT => env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT'),
-            ] : []), fn ($value) => $value !== null) : [],
+            ] : []), fn ($value) => $value !== null && $value !== '') : [],
         ],
 
         'mariadb' => [
@@ -85,7 +85,7 @@ return [
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ] + (defined(Mysql::class.'::ATTR_SSL_VERIFY_SERVER_CERT') ? [
                 Mysql::ATTR_SSL_VERIFY_SERVER_CERT => env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT'),
-            ] : []), fn ($value) => $value !== null) : [],
+            ] : []), fn ($value) => $value !== null && $value !== '') : [],
         ],
 
         'pgsql' => [
