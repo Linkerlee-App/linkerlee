@@ -68,7 +68,8 @@ before every run, never the dev database.
 - One role (user). Sign in as seeded `test@example.com` / `password`. Share pages `/share/{id}` are public.
 - Viewports: 1440×900 and 390×844 (the nav's section links are `lg:`-only; no mobile menu).
 - Dark mode: yes — check both. UI language: English only.
-- Screenshots: describe them in the PR body.
+- Screenshots: describe them in the PR body. The Playwright MCP may only write under the
+  worktree (`.playwright-mcp/`), not the scratchpad — delete that directory afterwards.
 
 ## Records
 
@@ -111,10 +112,13 @@ Write back: yes — step 8 adds observed failures and corrections here.
 - **Ownership** — `HasCurrentUserScope` is opt-in; a query that forgets
   `filterByCurrentUser()` reads across users. `fix(tags)` (6baa92f): tag edits/deletes reached
   other users. API routes must also check `tokenCan('create')`.
-- **Undeclared dependencies** — `PublicLinkController` uses `Sqids\Sqids`, but `sqids/sqids` is
-  **still absent from `main`'s composer.json/lock** (the fix lives only on `seo-implementation`),
-  so `/share` 500s in production (brain #18). Same class: `axios` was undeclared (41dda62). For every new
-  `use`, check `composer.json`/`package.json` declare the package.
+- **Undeclared dependencies** — `PublicLinkController` used `Sqids\Sqids` while `main` never
+  declared `sqids/sqids`, so `/share` 500'd in production (brain #18; declared by the SEO PR).
+  Same class: `axios` was undeclared (41dda62). For every new `use`, check
+  `composer.json`/`package.json` declare the package.
+- **Share ids** — `share_id` is a Sqid of the sequential id with the default alphabet: guessable,
+  so every share is enumerable. Decoding it (`decode()[0]`) 500'd on malformed ids and resolved
+  shorter aliases; look shares up by the stored `share_id` instead.
 - **Referenced-but-missing classes** — `DeleteUserDataService` was referenced and never
   existed (c1e0883). Untested paths fail only at runtime.
 - **Column limits** — `links.link` 2048 (`Link::MAX_URL_LENGTH`), `title` 255; long URLs were
@@ -132,6 +136,9 @@ Write back: yes — step 8 adds observed failures and corrections here.
 - **Inertia** — page props ship to the browser (no whole models with tokens); Inertia
   overwrites the Blade `<title inertia>` on hydration via `app.tsx`'s `title` callback, even
   when a page sets none.
+- **Per-request singletons** — the router caches each controller on its `Route`, so a
+  constructor-injected `scoped()` service outlives a `forgetInstance()` swap. Reset such state
+  in place (`SeoTags::reset()`); the bug only shows when a test hits the same route twice.
 
 ## Frozen surfaces
 
