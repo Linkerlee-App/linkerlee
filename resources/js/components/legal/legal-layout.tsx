@@ -11,7 +11,6 @@ interface PageProps {
 
 type Props = {
     title: string;
-    description: string;
     lastUpdated: string;
     intro: ReactNode;
     /** Section headings, in order, rendered as the sticky table of contents. */
@@ -27,7 +26,6 @@ type Props = {
  */
 export function LegalLayout({
     title,
-    description,
     lastUpdated,
     intro,
     sections,
@@ -38,8 +36,11 @@ export function LegalLayout({
 
     return (
         <>
+            {/* The meta description is rendered server-side by LegalController via
+                SeoTags. Nothing here renders it, and repeating it in this <Head> would
+                duplicate the tag after hydration, since Inertia's head manager does not
+                own the ones Blade printed. */}
             <Head title={title}>
-                <meta name="description" content={description} />
                 <link
                     rel="icon"
                     type="image/svg+xml"

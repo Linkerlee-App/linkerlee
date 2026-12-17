@@ -30,7 +30,11 @@
             }
         </style>
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        {{-- Server-rendered metadata. There is no Inertia SSR process, so every tag a
+             React component declares appears only after JavaScript runs; crawlers that
+             do not execute JS would otherwise see no title and no description at all.
+             See App\Services\Seo\SeoTags. --}}
+        {!! $seo !!}
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">

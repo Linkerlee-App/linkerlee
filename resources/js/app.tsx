@@ -4,11 +4,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../css/app.css';
 import { initializeTheme } from './hooks/use-appearance';
-
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+import { pageTitle } from './lib/seo';
 
 createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    // Must agree with config('seo.defaults'), which is what the server prints into
+    // <head>: Inertia commits its own title on hydration and replaces Blade's, so a
+    // mismatch makes every page change title a frame after it loads. See lib/seo.ts.
+    title: pageTitle,
     resolve: (name) =>
         resolvePageComponent(
             `./pages/${name}.tsx`,

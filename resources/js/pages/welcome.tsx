@@ -1,6 +1,6 @@
 import { Head, usePage } from '@inertiajs/react';
 import { LandingExtensions } from '@/components/landing/landing-extensions';
-import { LandingFAQ } from '@/components/landing/landing-faq';
+import { type Faq, LandingFAQ } from '@/components/landing/landing-faq';
 import { LandingFeatures } from '@/components/landing/landing-features';
 import { LandingFooter } from '@/components/landing/landing-footer';
 import { LandingHero } from '@/components/landing/landing-hero';
@@ -17,19 +17,21 @@ interface PageProps {
 
 export default function Welcome({
     canRegister = true,
+    faqs,
 }: {
     canRegister?: boolean;
+    faqs: Faq[];
 }) {
     const { auth } = usePage<PageProps>().props;
     const user = auth?.user ?? null;
 
     return (
         <>
-            <Head title="Linkerlee — your bookmarks, finally organized">
-                <meta
-                    name="description"
-                    content="A focused, open-source bookmarking tool: save any link, tag it, drop it in a smart group, share it. Linkerlee turns the chaos of saved tabs into a library you'll actually come back to."
-                />
+            {/* The title, description, canonical, og: and twitter: tags are rendered
+                server-side from config('seo.defaults') — see App\Services\Seo\SeoTags.
+                Repeating the description here would put two of it in the DOM after
+                hydration, since Inertia's head manager does not own Blade's tags. */}
+            <Head>
                 <link
                     rel="icon"
                     type="image/svg+xml"
@@ -46,12 +48,12 @@ export default function Welcome({
                 <LandingNav user={user} canRegister={canRegister} />
                 <main>
                     <LandingHero user={user} canRegister={canRegister} />
+                    <LandingExtensions />
                     <LandingFeatures />
                     <LandingPreview />
-                    <LandingExtensions />
                     <LandingPricing />
                     <LandingOpenSource />
-                    <LandingFAQ />
+                    <LandingFAQ faqs={faqs} />
                 </main>
                 <LandingFooter />
             </div>
