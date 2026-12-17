@@ -22,9 +22,10 @@ use Symfony\Component\HttpFoundation\Response;
  * redirect have no <head> to carry one, and those are exactly the responses an app route
  * gives a crawler.
  *
- * This does not see every response. An unauthenticated request to an app route throws
- * out of $next(), so the redirect Laravel renders for it never comes back through here —
- * bootstrap/app.php sets the header on that path, using the same NoindexPaths predicate.
+ * This does not see every response. The middleware priority list runs Authenticate
+ * before this middleware, so an unauthenticated request to an app route is turned away
+ * before it gets here — bootstrap/app.php sets the header on that redirect, using the
+ * same NoindexPaths predicate.
  */
 class SeoMiddleware
 {
@@ -56,19 +57,16 @@ class SeoMiddleware
      * and the queue worker call but the HTTP kernel does not. Under PHP-FPM the whole
      * container is new per request so it never mattered, but the test client serves many
      * requests from one container — and there, the second page inherited the first
-     * page's title and JSON-LD graph. Forgetting the instance here is what makes one
+     * page's title and JSON-LD graph. Resetting the instance here is what makes one
      * request's metadata unable to reach the next, in tests today and under Octane if it
      * ever arrives.
      *
-     * This is resolved inside handle() rather than injected into the constructor,
-     * because constructor injection happens before this runs and would hand the
-     * middleware the very instance it is trying to discard. Controllers may keep
-     * injecting SeoTags: they are built during route dispatch, after this.
+     * The instance is reset in place, never forgotten and rebuilt: a controller cached
+     * on its Route still holds the instance it was constructed with, and must keep
+     * writing into the one the view renders.
      */
     private function freshSeoTags(): SeoTags
     {
-        app()->forgetInstance(SeoTags::class);
-
-        return app(SeoTags::class);
+        return app(SeoTags::class)->reset();
     }
 }

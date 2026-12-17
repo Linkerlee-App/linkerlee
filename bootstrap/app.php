@@ -34,9 +34,9 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         /**
-         * SeoMiddleware cannot mark these: an unauthenticated request to an app route
-         * throws out of the pipeline, so the redirect to /login is rendered here and
-         * never passes back through the middleware. A 302 has no <head> either, which
+         * SeoMiddleware cannot mark these: the middleware priority list runs
+         * Authenticate before it, so an unauthenticated request to an app route is
+         * redirected to /login before SeoMiddleware runs. A 302 has no <head> either, which
          * leaves the header as the only way to say "do not index this".
          */
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {

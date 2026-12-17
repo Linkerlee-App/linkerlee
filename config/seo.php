@@ -258,8 +258,8 @@ return [
         ],
         [
             'question' => 'Is Linkerlee free?',
-            'answer_html' => 'Yes. The Free plan gives you unlimited bookmarks, tags, and groups, plus one public collection. Pro and Team add power-user features for a few dollars a month.',
-            'answer_text' => 'Yes. The Free plan gives you unlimited bookmarks, tags, and groups, plus one public collection. Pro and Team add power-user features for a few dollars a month.',
+            'answer_html' => 'Yes. The Free plan gives you unlimited bookmarks, tags, and groups, plus one public collection. Paid Pro and Team plans are coming soon.',
+            'answer_text' => 'Yes. The Free plan gives you unlimited bookmarks, tags, and groups, plus one public collection. Paid Pro and Team plans are coming soon.',
         ],
         [
             'question' => 'Can I import bookmarks from my browser?',

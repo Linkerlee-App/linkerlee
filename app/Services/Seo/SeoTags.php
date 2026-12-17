@@ -46,6 +46,27 @@ class SeoTags implements Htmlable
     public function __construct(private readonly array $defaults) {}
 
     /**
+     * Returns this instance to the config defaults, in place.
+     *
+     * In place rather than by rebinding a new instance: the router caches each controller
+     * on its Route, so a controller that took SeoTags in its constructor keeps the object
+     * it was built with. Replacing the binding would leave that controller writing into an
+     * object the view no longer renders.
+     */
+    public function reset(): self
+    {
+        $this->title = null;
+        $this->description = null;
+        $this->canonical = null;
+        $this->image = null;
+        $this->type = 'website';
+        $this->robots = [];
+        $this->jsonLd = [];
+
+        return $this;
+    }
+
+    /**
      * A page-specific title, which gets the suffix; the sitewide default already reads
      * as a full title and is used verbatim. A blank value is ignored rather than
      * stored — an empty string would otherwise beat the default and ship a page with no

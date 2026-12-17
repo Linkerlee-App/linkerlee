@@ -146,6 +146,25 @@ test('one request\'s metadata cannot leak into the next', function () {
         ->assertDontSee('Privacy Policy', false);
 });
 
+test('a controller route served twice keeps its metadata the second time', function () {
+    // The router caches a controller instance on its Route, so a controller that took
+    // SeoTags in its constructor holds the instance from its first request. Any reset
+    // that swaps the instance rather than clearing it leaves that controller writing
+    // into an object the view no longer renders.
+    $this->get(route('legal.privacy'))->assertOk();
+
+    $this->get(route('legal.privacy'))
+        ->assertOk()
+        ->assertSee('<title inertia>Privacy Policy · Linkerlee</title>', false);
+
+    $share = shareUrl('Reading list');
+    $this->get($share)->assertOk();
+
+    $this->get($share)
+        ->assertOk()
+        ->assertSee('<title inertia>Reading list · Linkerlee</title>', false);
+});
+
 test('the landing page graph does not leak onto a later page', function () {
     $this->get('/')->assertOk();
 

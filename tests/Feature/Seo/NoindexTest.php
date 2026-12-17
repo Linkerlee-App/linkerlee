@@ -24,7 +24,7 @@ test('the auth pages are noindex in both the tag and the header', function () {
 });
 
 test('a shared collection is noindex although it is public', function () {
-    // Unguessable is not the same as private: a collection shared with three
+    // Public is not the same as indexed: a collection shared with three
     // colleagues should not turn up in a search for its owner's name.
     $this->get(shareUrl())
         ->assertOk()
