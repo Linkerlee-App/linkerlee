@@ -59,7 +59,8 @@ before every run, never the dev database.
   another branch) — **not this worktree**. From a worktree: `cp .env.example .env`, set
   `MAIL_MAILER=log`, `php artisan key:generate && touch database/database.sqlite &&
   php artisan migrate --seed && php artisan wayfinder:generate --with-form && npm run build &&
-  php artisan serve --port=8123`.
+  php artisan serve --port=8123`. Without `database/database.sqlite`, `optimize:clear`
+  fails at its cache step and leaves the route and event caches behind.
 - Data: the worktree's own SQLite is disposable — mutate freely. The Herd checkout uses the
   MySQL dev DB: browse read-only.
 - Side effects: `.env.example` ships `MAIL_MAILER=mailgun` (blank creds) — set `log`. The Herd
@@ -139,6 +140,13 @@ Write back: yes — step 8 adds observed failures and corrections here.
 - **Per-request singletons** — the router caches each controller on its `Route`, so a
   constructor-injected `scoped()` service outlives a `forgetInstance()` swap. Reset such state
   in place (`SeoTags::reset()`); the bug only shows when a test hits the same route twice.
+- **Paths the suite cannot reach** — CSRF is skipped under `runningUnitTests()`, and the
+  array session/cache drivers never serialize. Prove session/cache changes on the database
+  drivers and rebuild the session store between requests (`SerializationHardeningTest`);
+  prove CSRF with curl against a served worktree.
+- **Skeleton config is not inert** — Laravel 13's MySQL options filter (`!== null`) let a
+  blank `MYSQL_ATTR_SSL_CA=` reach PDO and refuse the connection (9cda75e). Diff a merged
+  skeleton block's behaviour on blank env values, not just its shape.
 
 ## Frozen surfaces
 
