@@ -36,7 +36,6 @@ export default function Privacy({
     return (
         <LegalLayout
             title="Privacy Policy"
-            description="What Linkerlee stores, what it never collects, and how to get your data out or delete it."
             lastUpdated={LAST_UPDATED}
             canRegister={canRegister}
             sections={sections}

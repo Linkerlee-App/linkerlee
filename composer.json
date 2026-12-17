@@ -28,6 +28,7 @@
         "opcodesio/log-viewer": "^3.24",
         "spatie/laravel-searchable": "^1.13",
         "spatie/laravel-tags": "^4.11",
+        "sqids/sqids": "^0.5.0",
         "symfony/http-client": "^8.0",
         "symfony/mailgun-mailer": "^8.0"
     },
