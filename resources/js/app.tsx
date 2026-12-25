@@ -1,4 +1,4 @@
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, type ResolvedComponent } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -12,9 +12,11 @@ createInertiaApp({
     // mismatch makes every page change title a frame after it loads. See lib/seo.ts.
     title: pageTitle,
     resolve: (name) =>
-        resolvePageComponent(
+        resolvePageComponent<ResolvedComponent>(
             `./pages/${name}.tsx`,
-            import.meta.glob('./pages/**/*.tsx'),
+            import.meta.glob<ResolvedComponent>('./pages/**/*.tsx', {
+                import: 'default',
+            }),
         ),
     setup({ el, App, props }) {
         const root = createRoot(el);

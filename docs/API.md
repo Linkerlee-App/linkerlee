@@ -31,6 +31,11 @@ token can delete links. Treat a token as full write access to the account's link
 Unauthenticated requests return `401 Unauthorized`. A token lacking the required ability
 returns `403 Forbidden`.
 
+Errors are always JSON, whether or not the request sends `Accept: application/json` (see
+[Error responses](#error-responses)). Sending the header is still recommended. Before
+December 2026, a request without it got a `302` redirect to the HTML login page instead of a
+`401` when its token was missing or invalid.
+
 ### CORS
 
 `config/cors.php` allows any `chrome-extension://` or `moz-extension://` origin against
@@ -311,9 +316,14 @@ distinguish "no matches" from "could not read the page".
 |--------|---------|
 | `401`  | Missing or invalid token |
 | `403`  | Token lacks the required ability |
-| `404`  | Resource does not exist **or** belongs to another user — deliberately indistinguishable. Also the normal "not saved" answer from `GET /api/links/find`. |
+| `404`  | Resource does not exist **or** belongs to another user — deliberately indistinguishable. Also the normal "not saved" answer from `GET /api/links/find`, and the answer for a path that is not an endpoint. |
+| `405`  | The path exists but not for this HTTP method |
 | `422`  | Validation failed (see the error envelope above) |
 | `500`  | Server error |
+
+Apart from `422`, every error body is a JSON object with a single `message` string, for
+example `{"message": "Unauthenticated."}`. Treat the text as diagnostic, not as something to
+match on; branch on the status code.
 
 Note that an ownership failure returns `404`, not `403`. Returning `403` would confirm that a
 record with that ID exists.

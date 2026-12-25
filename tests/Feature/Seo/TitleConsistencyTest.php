@@ -5,8 +5,9 @@
  * hydration.
  *
  * Inertia's head manager seeds a default title from `titleCallback('')` and commits it
- * as soon as it is created, replacing the `<title inertia>` element Blade rendered — it
- * matches on the `inertia` attribute, not on whether a page declared a title. So the
+ * as soon as it is created, replacing the `<title data-inertia>` element Blade rendered — it
+ * matches on the `data-inertia` attribute (Inertia 3; v2 used a bare `inertia`) and drops
+ * any `<title>` without it, not on whether a page declared a title. So the
  * client's title function and `config('seo.defaults')` are not merely "nice to keep in
  * step": if they disagree, every page silently changes title a frame after it loads
  * while crawlers keep reading the server's version, and no server-side assertion can see
@@ -29,7 +30,7 @@ test('a page with no title of its own falls back to the same string on both side
     expect(seoModule())->toContain('return title ? `${title}${TITLE_SUFFIX}` : APP_TITLE;');
 
     $this->get('/')->assertSee(
-        '<title inertia>'.config('seo.defaults.title').'</title>',
+        '<title data-inertia>'.config('seo.defaults.title').'</title>',
         false,
     );
 });
@@ -51,7 +52,7 @@ test('a page-specific title gets the same suffix the server uses', function () {
     $suffix = config('seo.defaults.title_suffix');
 
     $this->get(route('legal.privacy'))
-        ->assertSee('<title inertia>Privacy Policy'.$suffix.'</title>', false);
+        ->assertSee('<title data-inertia>Privacy Policy'.$suffix.'</title>', false);
 
     expect((string) file_get_contents(dirname(__DIR__, 3).'/resources/js/components/legal/legal-layout.tsx'))
         ->toContain('<Head title={title}>');

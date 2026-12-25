@@ -5,7 +5,7 @@ Sanctum REST API whose main consumer is the published browser extension. **Owner
 opt-in (`HasCurrentUserScope::scopeFilterByCurrentUser()`, not a global scope) — one record
 reachable by another user's id is the failure that matters most here.**
 
-**Stack:** Laravel 13 · PHP ^8.4 (Herd runs 8.5; Boost's "8.3.13" is stale) · Inertia v2 +
+**Stack:** Laravel 13 · PHP ^8.4 (Herd runs 8.5; Boost's "8.3.13" is stale) · Inertia v3 +
 React 19 · Radix/shadcn · Tailwind v4 · Wayfinder · Pest 4 · Pint · MySQL 8 in production
 
 **CI:** `linter` (lint.yml) and `tests` (tests.yml, PHP 8.4 + 8.5). In `gh pr checks` these
@@ -105,6 +105,10 @@ Write back: yes — step 8 adds observed failures and corrections here.
 - The Forge site still clones `git@github.com:andreifiroiu/linkerlee` (the pre-transfer remote)
   and relies on GitHub's redirect.
 - Trigger by hand: Forge's "Deploy now" — only with the owner's yes.
+- **Nothing reaches `main` except through a PR.** A direct push (7b9dcbf, 2026-12-17)
+  republished vendor config over the app's and added migrations for tables that already
+  existed; `migrate --force` failed on deploy and 332 tests went red until it was reverted
+  (ce544b1).
 - Smoke test: `/` (200) and a real `/share/{id}` page. On 2026-12-15 `/share/*` returned 500 (brain #18).
   After a frontend-build change also fetch `/login` and the `build/assets/app-*.js|css` files
   the home page references (all 200 after the Vite 8 deploy, 2026-12-17).
@@ -137,7 +141,7 @@ Write back: yes — step 8 adds observed failures and corrections here.
   (`link-card.tsx`, `bulk-bar.tsx`) have no error handling. Don't add more of either.
 - **PII in logs** — Mailgun inbound debug logging is temporary (brain #3); add none.
 - **Inertia** — page props ship to the browser (no whole models with tokens); Inertia
-  overwrites the Blade `<title inertia>` on hydration via `app.tsx`'s `title` callback, even
+  overwrites the Blade `<title data-inertia>` on hydration via `app.tsx`'s `title` callback, even
   when a page sets none.
 - **Per-request singletons** — the router caches each controller on its `Route`, so a
   constructor-injected `scoped()` service outlives a `forgetInstance()` swap. Reset such state
@@ -146,6 +150,9 @@ Write back: yes — step 8 adds observed failures and corrections here.
   array session/cache drivers never serialize. Prove session/cache changes on the database
   drivers and rebuild the session store between requests (`SerializationHardeningTest`);
   prove CSRF with curl against a served worktree.
+- **Sanctum in tests caches the first user** — within one test, a second request with a
+  different `Authorization` header still authenticates as the first request's token's user.
+  Make one authenticated request per test, or call `auth()->forgetGuards()` between them.
 - **Skeleton config is not inert** — Laravel 13's MySQL options filter (`!== null`) let a
   blank `MYSQL_ATTR_SSL_CA=` reach PDO and refuse the connection (9cda75e). Diff a merged
   skeleton block's behaviour on blank env values, not just its shape.
@@ -163,6 +170,22 @@ Write back: yes — step 8 adds observed failures and corrections here.
   `@tailwindcss/oxide-wasm32-wasi`. `npm i -D <pkg>` also moves an existing `dependencies`
   entry into `devDependencies`, so read the `package.json` diff. Vite, its plugins and Tailwind
   sit in `dependencies` and change the built assets, so a bump to any of them ships to production.
+
+- **Scroll props duplicate on reload** — `links` (and the Inbox / SingleGroup lists) are
+  `Inertia::scroll()`, and inertia-laravel 3's `ScrollProp` marks `links.data` as an *append*
+  merge on every partial reload. `link-card.tsx` toggles favourite/read with axios and then
+  `router.reload({ only: ['links'] })`, so the first page is appended again and every card
+  shows twice, the stale copy first. Reproduced on `main` (React adapter 2.3.15) and on
+  Inertia 3 alike (2026-12-17, brain #25). Feature tests cannot see it — check in a browser
+  after toggling, not just after loading.
+- **Inertia 3 head attribute** — v3 manages `[data-inertia]` head elements and deletes any
+  `<title>` without it; the old bare `inertia` attribute is ignored. Server-rendered tags
+  that Inertia should own (`SeoTags`' title) must carry `data-inertia`.
+- **PR CI runs on the merge ref** — `pull_request` checks build the PR merged into `main`
+  *as it was when they ran*. When `main` is briefly broken, every PR opened or pushed in that
+  window goes red for reasons outside its diff, and "Re-run" reuses the same merge ref. Check
+  `main`'s own runs first; push (merging `main` in) to get a fresh ref. Seen on #34 after
+  `c8227ad`.
 
 ## Frozen surfaces
 

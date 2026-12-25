@@ -13,7 +13,7 @@ test('the landing page carries the default metadata in the served HTML', functio
     $response = $this->get('/');
 
     $response->assertOk()
-        ->assertSee('<title inertia>Linkerlee — your bookmarks, finally organized</title>', false)
+        ->assertSee('<title data-inertia>Linkerlee — your bookmarks, finally organized</title>', false)
         ->assertSee('<meta name="description" content="A focused, open-source bookmarking tool', false)
         ->assertSee('<link rel="canonical" href="'.url('/').'">', false)
         ->assertSee('<meta property="og:title" content="Linkerlee — your bookmarks, finally organized">', false)
@@ -55,13 +55,13 @@ test('each metadata tag appears exactly once', function () {
 test('the legal pages carry their own title and description', function () {
     $this->get(route('legal.privacy'))
         ->assertOk()
-        ->assertSee('<title inertia>Privacy Policy · Linkerlee</title>', false)
+        ->assertSee('<title data-inertia>Privacy Policy · Linkerlee</title>', false)
         ->assertSee('What Linkerlee stores, what it never collects', false)
         ->assertSee('<link rel="canonical" href="'.route('legal.privacy').'">', false);
 
     $this->get(route('legal.terms'))
         ->assertOk()
-        ->assertSee('<title inertia>Terms of Service · Linkerlee</title>', false)
+        ->assertSee('<title data-inertia>Terms of Service · Linkerlee</title>', false)
         ->assertSee('The agreement between you and Linkerlee', false)
         ->assertSee('<link rel="canonical" href="'.route('legal.terms').'">', false);
 });
@@ -71,7 +71,7 @@ test('a share page is titled after its collection so pasted links unfurl', funct
 
     $this->get($url)
         ->assertOk()
-        ->assertSee('<title inertia>Reading list · Linkerlee</title>', false)
+        ->assertSee('<title data-inertia>Reading list · Linkerlee</title>', false)
         ->assertSee('<meta property="og:title" content="Reading list · Linkerlee">', false)
         ->assertSee('<link rel="canonical" href="'.$url.'">', false);
 });
@@ -91,7 +91,7 @@ test('a page that sets nothing still gets the default title and description', fu
     // Fortify's own routes never touch SeoTags, so they exercise the fallback.
     $this->get('/login')
         ->assertOk()
-        ->assertSee('<title inertia>Linkerlee — your bookmarks, finally organized</title>', false)
+        ->assertSee('<title data-inertia>Linkerlee — your bookmarks, finally organized</title>', false)
         ->assertSee('<meta name="description" content="A focused, open-source bookmarking tool', false);
 });
 
@@ -142,7 +142,7 @@ test('one request\'s metadata cannot leak into the next', function () {
 
     $this->get('/login')
         ->assertOk()
-        ->assertSee('<title inertia>'.config('seo.defaults.title').'</title>', false)
+        ->assertSee('<title data-inertia>'.config('seo.defaults.title').'</title>', false)
         ->assertDontSee('Privacy Policy', false);
 });
 
@@ -155,14 +155,14 @@ test('a controller route served twice keeps its metadata the second time', funct
 
     $this->get(route('legal.privacy'))
         ->assertOk()
-        ->assertSee('<title inertia>Privacy Policy · Linkerlee</title>', false);
+        ->assertSee('<title data-inertia>Privacy Policy · Linkerlee</title>', false);
 
     $share = shareUrl('Reading list');
     $this->get($share)->assertOk();
 
     $this->get($share)
         ->assertOk()
-        ->assertSee('<title inertia>Reading list · Linkerlee</title>', false);
+        ->assertSee('<title data-inertia>Reading list · Linkerlee</title>', false);
 });
 
 test('the landing page graph does not leak onto a later page', function () {

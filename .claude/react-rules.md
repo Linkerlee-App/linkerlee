@@ -4,7 +4,7 @@
 
 React 19 with **React Compiler** (`babel-plugin-react-compiler` in `vite.config.ts`) · Vite 7 ·
 TypeScript 5 (`tsc --noEmit`) · Tailwind v4 via `@tailwindcss/vite` (no `tailwind.config.js`) ·
-shadcn/Radix in `components/ui`, plus `@headlessui/react` · lucide icons · **Inertia v2 is the
+shadcn/Radix in `components/ui`, plus `@headlessui/react` · lucide icons · **Inertia v3 is the
 router** (no React Router) · SSR entry `resources/js/ssr.tsx` (not enabled in production, see
 brain #9) · npm (`package-lock.json`). **No** toast library, form library, or client data-fetching library.
 
@@ -62,7 +62,7 @@ light/dark is carried server-side by the `HandleAppearance` middleware.
   `--with-form`** (`formVariants: true` in `vite.config.ts`).
 - `axios` was used without being declared in `package.json` and broke when Inertia stopped
   pulling it in (41dda62) — declare every import.
-- Inertia replaces the Blade `<title inertia>` on hydration even for pages that set none, via
+- Inertia replaces the Blade `<title data-inertia>` on hydration even for pages that set none, via
   the `title` callback in `app.tsx`. Server-rendered titles (the unmerged `seo-implementation`
   branch's `seo.defaults`) must match that callback or crawlers and users see different titles.
 - The nav's section links are `lg:`-only with no mobile menu — on a phone, a link hidden there is unreachable.

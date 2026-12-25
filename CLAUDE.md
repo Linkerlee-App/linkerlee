@@ -7,7 +7,7 @@ LinkerLee is a bookmarking service that lets users save links and find them agai
 ## Tech Stack
 
 - **Backend**: Laravel 13, PHP 8.4
-- **Bridge**: Inertia.js v2
+- **Bridge**: Inertia.js v3
 - **Database**: SQLite by default (`.env.example`); MySQL 8.0 supported and used in production
 - **Frontend**: React 19, TypeScript, Inertia.js
 - **UI Components**: Radix UI + shadcn/ui + Tailwind CSS v4
